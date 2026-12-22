@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Survei Ruas Jalan</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f2326">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--as:#1f2326;--ma:#f2c200;--bg:#ecebe6;--kt:#fff;--tx:#1b1d1f;--sb:#5d6368;--ln:#cfcdc4;--er:#b3261e;--sf:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,Roboto,"Segoe UI",sans-serif}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}
+button{border:0;cursor:pointer;touch-action:manipulation}
+#app{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding-bottom:calc(64px + var(--sf))}
+header{position:sticky;top:0;z-index:5;background:var(--as);color:#fff;display:flex;align-items:center;gap:10px;padding:12px 14px;padding-top:calc(12px + env(safe-area-inset-top,0px))}
+header b{flex:1;font-size:1.05rem;letter-spacing:.2px}
+header small{color:#c9ccce}
+header button{background:transparent;color:var(--ma);font-weight:700;padding:8px 4px}
+main{padding:14px}
+h2{font-size:1.1rem;margin:4px 0 10px}
+.card{background:var(--kt);border:1px solid var(--ln);border-radius:10px;padding:12px;margin-bottom:12px}
+label{display:block;font-size:.85rem;color:var(--sb);margin:8px 0 4px}
+input[type=text],input[type=password],input[type=number],select{width:100%;min-height:48px;padding:10px 12px;border:1.5px solid var(--ln);border-radius:8px;background:#fff}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--ma);outline-offset:1px}
+.btn{min-height:48px;padding:10px 16px;border-radius:8px;background:var(--as);color:#fff;font-weight:700}
+.btn.y{background:var(--ma);color:var(--as)}
+.btn.o{background:#fff;color:var(--as);border:1.5px solid var(--as)}
+.btn.w{width:100%}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.seg{display:flex;border:2px solid var(--as);border-radius:8px;overflow:hidden}
+.seg button{flex:1;min-height:48px;background:#fff;font-weight:700}
+.seg button.on{background:var(--as);color:var(--ma)}
+.sta{display:flex;gap:8px;align-items:stretch}
+.sta .btn{width:78px;font-size:1.3rem;padding:0}
+.sta input{flex:1;text-align:center;font-size:1.9rem;font-weight:800;min-height:64px;letter-spacing:1px}
+.bar{height:8px;background:var(--ln);border-radius:4px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ma);width:0}
+.ev{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.ev button{min-height:62px;background:#fff;border:1.5px solid var(--as);border-left:8px solid var(--ma);border-radius:8px;font-weight:700;text-align:left;padding:8px 10px}
+.ev button:active{background:var(--ma)}
+.it{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--ln)}
+.it:last-child{border:0}.it span{flex:1}.it b{font-variant-numeric:tabular-nums}
+.ic{min-width:44px;min-height:44px;border-radius:8px;background:#f1f0ea;font-size:1.1rem}
+.sw{display:flex;align-items:center;gap:8px;margin:10px 0 0}.sw input{width:22px;height:22px}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--as);display:flex;justify-content:center;padding-bottom:var(--sf)}
+nav div{display:flex;width:100%;max-width:520px}
+nav button{flex:1;min-height:60px;background:transparent;color:#c9ccce;font-weight:600}
+nav button.on{color:var(--ma);box-shadow:inset 0 4px 0 var(--ma)}
+.tw{overflow-x:auto;border:1px solid var(--ln);border-radius:8px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:.85rem}
+th,td{padding:8px;border-bottom:1px solid var(--ln);text-align:left;white-space:nowrap}
+th{background:var(--as);color:#fff;position:sticky;top:0}
+td img{width:44px;height:44px;object-fit:cover;border-radius:4px;display:block}
+#toast{position:fixed;left:50%;bottom:calc(76px + var(--sf));transform:translateX(-50%);background:var(--as);color:#fff;padding:10px 16px;border-radius:8px;border-left:6px solid var(--ma);z-index:20;max-width:90%;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+#viewer{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:30;display:flex;align-items:center;justify-content:center}
+#viewer img{max-width:100%;max-height:100%}
+#login{max-width:420px;margin:0 auto;padding:12vh 20px 20px}
+#login h1{margin:0 0 4px;font-size:1.6rem}
+.ft{text-align:center;color:var(--sb);font-size:.8rem;margin:18px 0 6px}
+.err{color:var(--er);min-height:1.3em;font-size:.9rem}
+ol,ul{padding-left:20px;margin:6px 0}li{margin:4px 0}
+</style>
+</head>
+<body>
+<div id="login" hidden>
+  <h1>Survei Ruas Jalan</h1>
+  <p style="color:var(--sb);margin-top:0" id="lsub"></p>
+  <div class="card">
+    <label for="lu">Nama pengguna</label><input type="text" id="lu" autocapitalize="none" autocomplete="username">
+    <label for="lp">Kata sandi</label><input type="password" id="lp" autocomplete="current-password">
+    <div class="err" id="lerr"></div>
+    <button class="btn y w" id="lbtn"></button>
+  </div>
+  <div class="ft">Created and developed by HAFM@2026</div>
+</div>
+
+<div id="app" hidden>
+  <header><b>Survei Ruas Jalan</b><small id="usr"></small><button id="out">Keluar</button></header>
+  <main>
+    <section id="v-survei">
+      <div class="card">
+        <label for="rsel">Nomor ruas</label><select id="rsel"></select>
+        <label>Lajur</label>
+        <div class="seg"><button data-l="Normal">Normal</button><button data-l="Opposite">Opposite</button></div>
+        <div id="info" style="color:var(--sb);font-size:.85rem;margin-top:8px"></div>
+      </div>
+      <div id="sv">
+        <div class="card">
+          <label for="sta">Posisi STA saat ini</label>
+          <div class="sta"><button class="btn o" id="mn" aria-label="Mundur">−</button><input type="text" id="sta" inputmode="text"><button class="btn y" id="mj" aria-label="Maju">+</button></div>
+          <div class="bar"><i id="pg"></i></div>
+          <div id="gps" style="color:var(--sb);font-size:.85rem;margin-top:8px">GPS mencari sinyal...</div>
+          <label for="stp">Langkah per tekan</label>
+          <select id="stp"><option>10</option><option>25</option><option>50</option><option>100</option></select>
+          <div class="sw"><input type="checkbox" id="ac"><label for="ac" style="margin:0;color:var(--tx)">Buka kamera otomatis setelah event</label></div>
+        </div>
+        <h2>Pilih event</h2>
+        <div class="ev" id="ev"></div>
+        <h2 style="margin-top:16px">Terakhir dicatat</h2>
+        <div class="card" id="rc"></div>
+      </div>
+    </section>
+
+    <section id="v-data" hidden>
+      <h2>Database</h2>
+      <label for="dsel">Filter ruas</label><select id="dsel"></select>
+      <div class="row" style="margin:10px 0"><button class="btn y" id="ex">Ekspor CSV</button><button class="btn o" id="ph">Unduh foto</button></div>
+      <button class="btn o w" id="ej" style="margin-bottom:10px">Ekspor jejak langkah (CSV)</button>
+      <div class="tw"><table><thead><tr><th>#</th><th>Ruas</th><th>Lajur</th><th>STA</th><th>Event</th><th>Lat</th><th>Lng</th><th>Waktu</th><th>Foto</th><th>Oleh</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+      <p id="dn" style="color:var(--sb)"></p>
+    </section>
+
+    <section id="v-ruas" hidden>
+      <h2>Tambah ruas</h2>
+      <div class="card">
+        <label for="rn">Nomor ruas</label><input type="text" id="rn">
+        <label for="rm">Nama ruas</label><input type="text" id="rm">
+        <div class="row"><div><label for="ra">STA awal</label><input type="text" id="ra" placeholder="0+000"></div><div><label for="rz">STA akhir</label><input type="text" id="rz" placeholder="5+250"></div></div>
+        <div class="err" id="rerr"></div>
+        <button class="btn y w" id="radd">Tambah ruas</button>
+      </div>
+      <h2>Daftar ruas</h2><div id="rl"></div>
+      <button class="btn o w" id="adu" style="margin-top:8px">Tambah pengguna</button>
+    </section>
+
+    <section id="v-about" hidden>
+      <h2>About</h2>
+      <div class="card"><b>Gambaran singkat</b>
+        <p style="margin:6px 0 0">Aplikasi pencatat kondisi permukaan jalan di lapangan. Surveyor menentukan ruas dan lajur, lalu mencatat setiap kerusakan pada posisi STA dengan satu sentuhan, lengkap dengan foto dokumentasi.</p></div>
+      <div class="card"><b>Cara kerja</b>
+        <ol><li>Buat akun lalu masuk.</li>
+        <li>Di tab Ruas, isi nomor ruas, STA awal, dan STA akhir satu kali.</li>
+        <li>Di tab Survei, pilih ruas dan lajur. Normal berjalan dari STA awal ke akhir, Opposite dari akhir ke awal.</li>
+        <li>Geser STA dengan tombol + dan −, atau ketik langsung. Setiap langkah dan setiap event merekam koordinat GPS perangkat.</li>
+        <li>Sentuh nama event. Data langsung tercatat tanpa tombol simpan.</li>
+        <li>Ambil foto lewat ikon kamera pada catatan, atau aktifkan kamera otomatis.</li>
+        <li>Di tab Data, lihat tabel per ruas dan ekspor ke CSV yang bisa dibuka di Excel atau Google Sheets.</li></ol>
+        <p style="margin:6px 0 0">Survei dapat diulang kapan saja. Setiap catatan menyimpan waktu dan nama surveyor.</p></div>
+      <div class="card"><b>Keterbatasan</b>
+        <ul><li>Data hanya tersimpan di peramban perangkat ini. Menghapus data situs atau memasang ulang aplikasi menghapus database. Ekspor CSV secara berkala.</li>
+        <li>Login bersifat lokal di perangkat, bukan server. Akun tidak berpindah antar perangkat.</li>
+        <li>Nilai STA diatur manual. Koordinat GPS dicatat pada setiap langkah dan event, tetapi bergantung pada sinyal dan izin lokasi. Di bawah kanopi atau area tertutup, koordinat bisa kosong atau kurang akurat.</li>
+        <li>Foto diperkecil (maks. 1280 px) agar hemat memori dan tidak tertanam dalam CSV. Gunakan Unduh foto untuk menyalinnya.</li>
+        <li>Tidak ada sinkronisasi otomatis antar perangkat.</li></ul></div>
+      <button class="btn y w" id="ins" hidden>Pasang aplikasi</button>
+      <div class="ft">Created and developed by HAFM@2026</div>
+    </section>
+  </main>
+  <nav><div><button data-v="survei">Survei</button><button data-v="data">Data</button><button data-v="ruas">Ruas</button><button data-v="about">About</button></div></nav>
+</div>
+<div id="toast"></div>
+<div id="viewer" hidden><img alt="Foto"></div>
+<input type="file" id="cam" accept="image/*" capture="environment" hidden>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const EV=['Retak Buaya','Retak Memanjang','Retak Melintang','Lubang','Alur / Rutting','Amblas','Tambalan','Pelepasan Butir','Bleeding','Tepi Rusak','Genangan','Gelombang'];
+let db,U=null,R=localStorage.ruas||'',L=localStorage.lajur||'Normal',camFor=null,RUAS=[],regMode=false,dp;
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const P=r=>new Promise((ok,er)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>er(r.error)});
+const st=(s,m)=>db.transaction(s,m||'readonly').objectStore(s);
+const all=s=>P(st(s).getAll()),get=(s,k)=>P(st(s).get(k)),put=(s,v)=>P(st(s,'readwrite').put(v)),del=(s,k)=>P(st(s,'readwrite').delete(k));
+const fmt=m=>Math.floor(m/1000)+'+'+String(Math.round(m%1000)).padStart(3,'0');
+const parse=s=>{s=String(s).trim().replace(',','.');if(s.includes('+')){const[a,b]=s.split('+');return(+a)*1000+(+b)}return +s};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)};
+const cur=()=>RUAS.find(r=>r.no==R);
+let G=null;const cf=v=>v==null?'-':v.toFixed(6);
+const gs=m=>{const e=$('#gps');if(e)e.textContent=m||(G?`GPS ${G.lat.toFixed(6)}, ${G.lng.toFixed(6)} (±${Math.round(G.acc)} m)`:'GPS mencari sinyal...')};
+function gpsOn(){if(gpsOn.w)return;gpsOn.w=1;if(!navigator.geolocation)return gs('GPS tidak didukung perangkat ini');
+  navigator.geolocation.watchPosition(p=>{G={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy,ts:Date.now()};gs()},e=>{G=null;gs(e.code===1?'Izin lokasi ditolak. Aktifkan di pengaturan situs Chrome.':'GPS belum tersedia')},{enableHighAccuracy:true,maximumAge:2000,timeout:20000})}
+const pt=()=>G?{lat:G.lat,lng:G.lng,acc:Math.round(G.acc)}:{lat:null,lng:null,acc:null};
+async function logStep(){const r=cur();if(r)await put('trk',{ruas:r.no,lajur:L,sta:r.pos[L],ts:Date.now(),user:U,...pt()})}
+async function hash(u,p){const b=new TextEncoder().encode(u+':'+p);const d=await crypto.subtle.digest('SHA-256',b);return[...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+
+function openDB(){return new Promise((ok,er)=>{const r=indexedDB.open('survei-ruas',2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('users')){d.createObjectStore('users',{keyPath:'u'});d.createObjectStore('ruas',{keyPath:'no'});d.createObjectStore('rec',{keyPath:'id',autoIncrement:true}).createIndex('ruas','ruas')}if(!d.objectStoreNames.contains('trk'))d.createObjectStore('trk',{keyPath:'id',autoIncrement:true}).createIndex('ruas','ruas')};r.onsuccess=()=>{db=r.result;ok()};r.onerror=()=>er(r.error)})}
+
+async function loginInit(){
+  const n=(await all('users')).length;regMode=!n;
+  $('#lsub').textContent=n?'Masuk untuk melanjutkan survei.':'Belum ada akun. Buat akun pertama untuk memulai.';
+  $('#lbtn').textContent=n?'Masuk':'Buat akun';
+  $('#login').hidden=false;$('#app').hidden=true;
+}
+$('#lbtn').onclick=async()=>{
+  const u=$('#lu').value.trim().toLowerCase(),p=$('#lp').value;$('#lerr').textContent='';
+  if(!u||p.length<4){$('#lerr').textContent='Isi nama pengguna dan kata sandi minimal 4 karakter.';return}
+  if(!crypto.subtle){$('#lerr').textContent='Peramban memerlukan koneksi HTTPS untuk login.';return}
+  const h=await hash(u,p);
+  if(regMode){await put('users',{u,h})}else{const x=await get('users',u);if(!x||x.h!==h){$('#lerr').textContent='Nama pengguna atau kata sandi salah.';return}}
+  localStorage.sess=u;$('#lp').value='';start(u);
+};
+$('#out').onclick=()=>{localStorage.removeItem('sess');location.reload()};
+$('#adu').onclick=async()=>{
+  const u=(prompt('Nama pengguna baru:')||'').trim().toLowerCase();if(!u)return;
+  if(await get('users',u))return alert('Nama pengguna sudah ada.');
+  const p=prompt('Kata sandi (min. 4 karakter):')||'';if(p.length<4)return alert('Kata sandi terlalu pendek.');
+  await put('users',{u,h:await hash(u,p)});toast('Pengguna ditambahkan');
+};
+
+async function start(u){
+  U=u;gpsOn();$('#usr').textContent=u;$('#login').hidden=true;$('#app').hidden=false;
+  $('#ev').innerHTML=EV.map(e=>`<button data-e="${e}">${e}</button>`).join('');
+  await refresh();show(RUAS.length?'survei':'ruas');
+}
+function show(v){
+  $$('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);
+  $$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  scrollTo(0,0);refresh();
+}
+$$('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+
+async function refresh(){
+  RUAS=(await all('ruas')).sort((a,b)=>String(a.no).localeCompare(String(b.no),undefined,{numeric:true}));
+  if(!cur())R=RUAS[0]?.no||'';localStorage.ruas=R;
+  const opt=RUAS.map(r=>`<option value="${esc(r.no)}">${esc(r.no)}${r.nama?' - '+esc(r.nama):''}</option>`).join('');
+  $('#rsel').innerHTML=opt;$('#rsel').value=R;
+  $('#dsel').innerHTML='<option value="">Semua ruas</option>'+opt;if(dp!==undefined)$('#dsel').value=dp;
+  renderSurvei();renderRecent();renderData();renderRuas();
+}
+function renderSurvei(){
+  const r=cur();$('#sv').hidden=!r;
+  $$('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.l===L));
+  if(!r){$('#info').textContent='Belum ada ruas. Tambahkan di tab Ruas.';return}
+  const p=r.pos[L];$('#sta').value=fmt(p);$('#stp').value=r.step||50;
+  $('#info').textContent=`STA ${fmt(r.awal)} sampai ${fmt(r.akhir)} · arah ${L==='Normal'?'naik':'turun'}`;
+  const f=(L==='Normal'?p-r.awal:r.akhir-p)/(r.akhir-r.awal);$('#pg').style.width=Math.round(f*100)+'%';
+}
+async function setPos(v){const r=cur();v=Math.min(r.akhir,Math.max(r.awal,v));r.pos[L]=v;await put('ruas',r);renderSurvei()}
+$('#rsel').onchange=e=>{R=e.target.value;localStorage.ruas=R;refresh()};
+$$('.seg button').forEach(b=>b.onclick=()=>{L=b.dataset.l;localStorage.lajur=L;refresh()});
+$('#mj').onclick=()=>{const r=cur();setPos(r.pos[L]+(L==='Normal'?1:-1)*(r.step||50)).then(()=>{logStep();renderRecent()})};
+$('#mn').onclick=()=>{const r=cur();setPos(r.pos[L]-(L==='Normal'?1:-1)*(r.step||50)).then(()=>{logStep();renderRecent()})};
+$('#sta').onchange=e=>{const v=parse(e.target.value);isNaN(v)?renderSurvei():setPos(v).then(logStep)};
+$('#stp').onchange=async e=>{const r=cur();r.step=+e.target.value;await put('ruas',r)};
+$('#ac').checked=localStorage.ac==='1';$('#ac').onchange=e=>localStorage.ac=e.target.checked?'1':'0';
+
+$('#ev').onclick=async e=>{
+  const b=e.target.closest('button');if(!b||!cur())return;const r=cur();
+  const id=await put('rec',{ruas:r.no,lajur:L,sta:r.pos[L],ev:b.dataset.e,ts:Date.now(),user:U,...pt()});
+  toast(`Tercatat: ${b.dataset.e} · STA ${fmt(r.pos[L])}`);navigator.vibrate&&navigator.vibrate(40);
+  renderRecent();renderData();
+  if($('#ac').checked){camFor=id;$('#cam').click()}
+};
+async function renderRecent(){
+  const r=cur();if(!r)return;
+  const a=(await P(st('rec').index('ruas').getAll(r.no))).filter(x=>x.lajur===L).sort((a,b)=>b.id-a.id).slice(0,5);
+  $('#rc').innerHTML=a.length?a.map(x=>`<div class="it"><b>${fmt(x.sta)}</b><span>${esc(x.ev)}</span><button class="ic" data-cam="${x.id}" aria-label="Foto">${x.foto?'🖼':'📷'}</button><button class="ic" data-del="${x.id}" aria-label="Hapus">✕</button></div>`).join(''):'<span style="color:var(--sb)">Belum ada catatan pada lajur ini.</span>';
+}
+document.addEventListener('click',async e=>{
+  const c=e.target.closest('[data-cam]'),d=e.target.closest('[data-del]'),i=e.target.closest('[data-img]');
+  if(c){camFor=+c.dataset.cam;$('#cam').click()}
+  if(d&&confirm('Hapus catatan ini?')){await del('rec',+d.dataset.del);refresh()}
+  if(i){const x=await get('rec',+i.dataset.img);$('#viewer img').src=URL.createObjectURL(x.foto);$('#viewer').hidden=false}
+});
+$('#viewer').onclick=()=>$('#viewer').hidden=true;
+const shrink=f=>new Promise(ok=>{const i=new Image();i.onload=()=>{const k=Math.min(1,1280/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);c.toBlob(ok,'image/jpeg',.72)};i.src=URL.createObjectURL(f)});
+$('#cam').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f||!camFor)return;
+  const x=await get('rec',camFor);if(!x)return;x.foto=await shrink(f);await put('rec',x);toast('Foto tersimpan');camFor=null;refresh();
+};
+
+const fname=x=>`${x.ruas}_${x.lajur}_${fmt(x.sta).replace('+','p')}_${x.id}.jpg`.replace(/[^\w.-]/g,'_');
+async function recs(){const f=$('#dsel').value;let a=await all('rec');if(f)a=a.filter(x=>String(x.ruas)===f);return a.sort((a,b)=>a.id-b.id)}
+async function renderData(){
+  const a=await recs(),t=x=>new Date(x.ts).toLocaleString('id-ID',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'});
+  $('#tb').innerHTML=a.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.ruas)}</td><td>${x.lajur}</td><td>${fmt(x.sta)}</td><td>${esc(x.ev)}</td><td>${cf(x.lat)}</td><td>${cf(x.lng)}</td><td>${t(x)}</td><td>${x.foto?`<a data-img="${x.id}"><img src="${URL.createObjectURL(x.foto)}" alt=""></a>`:'-'}</td><td>${esc(x.user)}</td><td><button class="ic" data-del="${x.id}">✕</button></td></tr>`).join('');
+  $('#dn').textContent=`${a.length} catatan`;
+}
+$('#dsel').onchange=e=>{dp=e.target.value;renderData()};
+const dl=(b,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+$('#ex').onclick=async()=>{
+  const a=await recs();if(!a.length)return toast('Belum ada data');
+  const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+  const rows=[['No','Ruas','Lajur','STA','Latitude','Longitude','Akurasi (m)','Event','Tanggal','Jam','Surveyor','File Foto']].concat(a.map((x,i)=>{const d=new Date(x.ts);return[i+1,x.ruas,x.lajur,fmt(x.sta),x.lat??'',x.lng??'',x.acc??'',x.ev,d.toLocaleDateString('id-ID'),d.toLocaleTimeString('id-ID'),x.user,x.foto?fname(x):'']}));
+  dl(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}),`survei_${$('#dsel').value||'semua'}_${new Date().toISOString().slice(0,10)}.csv`);
+};
+$('#ej').onclick=async()=>{
+  const f=$('#dsel').value;let a=await all('trk');if(f)a=a.filter(x=>String(x.ruas)===f);if(!a.length)return toast('Belum ada jejak langkah');
+  a.sort((x,y)=>x.id-y.id);const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+  const rows=[['No','Ruas','Lajur','STA','Latitude','Longitude','Akurasi (m)','Tanggal','Jam','Surveyor']].concat(a.map((x,i)=>{const d=new Date(x.ts);return[i+1,x.ruas,x.lajur,fmt(x.sta),x.lat??'',x.lng??'',x.acc??'',d.toLocaleDateString('id-ID'),d.toLocaleTimeString('id-ID'),x.user]}));
+  dl(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}),`jejak_${f||'semua'}_${new Date().toISOString().slice(0,10)}.csv`);
+};
+$('#ph').onclick=async()=>{
+  const a=(await recs()).filter(x=>x.foto);if(!a.length)return toast('Belum ada foto');
+  for(const x of a){dl(x.foto,fname(x));await new Promise(r=>setTimeout(r,400))}
+};
+
+function renderRuas(){
+  $('#rl').innerHTML=RUAS.length?RUAS.map(r=>`<div class="card"><b>${esc(r.no)}</b> ${esc(r.nama)}<div style="color:var(--sb);font-size:.9rem">STA ${fmt(r.awal)} - ${fmt(r.akhir)}</div><div class="row" style="margin-top:8px"><button class="btn o" data-pick="${esc(r.no)}">Survei</button><button class="btn o" data-rm="${esc(r.no)}">Hapus</button></div></div>`).join(''):'<p style="color:var(--sb)">Belum ada ruas.</p>';
+}
+$('#rl').onclick=async e=>{
+  const p=e.target.closest('[data-pick]'),m=e.target.closest('[data-rm]');
+  if(p){R=p.dataset.pick;localStorage.ruas=R;show('survei')}
+  if(m&&confirm('Hapus ruas beserta seluruh catatannya?')){
+    const n=m.dataset.rm;for(const x of await P(st('rec').index('ruas').getAll(n)))await del('rec',x.id);for(const x of await P(st('trk').index('ruas').getAll(n)))await del('trk',x.id);await del('ruas',n);refresh();
+  }
+};
+$('#radd').onclick=async()=>{
+  const no=$('#rn').value.trim(),a=parse($('#ra').value),z=parse($('#rz').value),E=$('#rerr');E.textContent='';
+  if(!no)return E.textContent='Isi nomor ruas.';
+  if(isNaN(a)||isNaN(z)||z<=a)return E.textContent='STA tidak valid. STA akhir harus lebih besar dari STA awal.';
+  if(await get('ruas',no))return E.textContent='Nomor ruas sudah ada.';
+  await put('ruas',{no,nama:$('#rm').value.trim(),awal:a,akhir:z,step:50,pos:{Normal:a,Opposite:z}});
+  ['#rn','#rm','#ra','#rz'].forEach(s=>$(s).value='');R=no;toast('Ruas ditambahkan');refresh();
+};
+
+let ip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;$('#ins').hidden=false});
+$('#ins').onclick=async()=>{if(ip){ip.prompt();await ip.userChoice;ip=null;$('#ins').hidden=true}};
+if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+(async()=>{await openDB();const s=localStorage.sess;if(s&&await get('users',s))start(s);else loginInit()})();
+</script>
+</body>
+</html>
